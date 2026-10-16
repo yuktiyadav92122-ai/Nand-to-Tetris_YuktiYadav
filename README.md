@@ -416,6 +416,106 @@ CHIP RAM64 {
 
 
 
+##RAM64
+CHIP RAM64 {
+    IN in[16], load, address[6];
+    OUT out[16];
+
+    PARTS:
+    //// Replace this comment with your code.
+    DMux8Way(in=load,sel=address[3..5],a=l0,b=l1,c=l2,d=l3,e=l4,f=l5,g=l6,h=l7);
+    RAM8(in=in,load=l0,address=address[0..2],out=r0);
+    RAM8(in=in,load=l1,address=address[0..2],out=r1);
+    RAM8(in=in,load=l2,address=address[0..2],out=r2);
+    RAM8(in=in,load=l3,address=address[0..2],out=r3);
+    RAM8(in=in,load=l4,address=address[0..2],out=r4);
+    RAM8(in=in,load=l5,address=address[0..2],out=r5);
+    RAM8(in=in,load=l6,address=address[0..2],out=r6);
+    RAM8(in=in,load=l7,address=address[0..2],out=r7);
+    Mux8Way16(a=r0,b=r1,c=r2,d=r3,e=r4,f=r5,g=r6,h=r7,sel=address[3..5],out=out);
+    }
+
+
+    ##RAM512
+    CHIP RAM512 {
+    IN in[16], load, address[9];
+    OUT out[16];
+
+    PARTS:
+    //// Replace this comment with your code.
+    DMux8Way(in=load , sel=address[6..8] , a=l0 , b=l1 , c=l2 , d=l3 , e=l4 , f=l5 , g=l6 , h=l7 );
+    RAM64(in=in , load=l0 , address=address[0..5] , out=r0 );
+    RAM64(in=in , load=l1 , address=address[0..5] , out=r1 );
+    RAM64(in=in , load=l2 , address=address[0..5] , out=r2 );
+    RAM64(in=in , load=l3 , address=address[0..5] , out=r3 );
+    RAM64(in=in , load=l4 , address=address[0..5] , out=r4 );
+    RAM64(in=in , load=l5 , address=address[0..5] , out=r5 );
+    RAM64(in=in , load=l6 , address=address[0..5] , out=r6 );
+    RAM64(in=in , load=l7 , address=address[0..5] , out=r7 );
+    Mux8Way16(a=r0 , b=r1 , c=r2 , d=r3 , e=r4 , f=r5 , g=r6 , h=r7 , sel=address[6..8] , out=out );
+    
+} 
+
+
+##RAM4K
+CHIP RAM4K {
+    IN in[16], load, address[12];
+    OUT out[16];
+
+    PARTS:
+    //// Replace this comment with your code.
+    DMux8Way(in=load, sel=address[9..11],
+         a=l0, b=l1, c=l2, d=l3,
+         e=l4, f=l5, g=l6, h=l7);
+
+RAM512(in=in, load=l0, address=address[0..8], out=r0);
+RAM512(in=in, load=l1, address=address[0..8], out=r1);
+RAM512(in=in, load=l2, address=address[0..8], out=r2);
+RAM512(in=in, load=l3, address=address[0..8], out=r3);
+RAM512(in=in, load=l4, address=address[0..8], out=r4);
+RAM512(in=in, load=l5, address=address[0..8], out=r5);
+RAM512(in=in, load=l6, address=address[0..8], out=r6);
+RAM512(in=in, load=l7, address=address[0..8], out=r7);
+
+Mux8Way16(a=r0, b=r1, c=r2, d=r3,
+          e=r4, f=r5, g=r6, h=r7,
+          sel=address[9..11], out=out);
+}
+
+
+##RAM16K
+CHIP RAM16K {
+    IN in[16], load, address[14];
+    OUT out[16];
+
+    PARTS:
+    //// Replace this comment with your code.
+    DMux4Way(in=load , sel=address[12..13] , a=l0 , b=l1 , c=l2 , d=l3 );
+RAM4K(in=in , load=l0 , address=address[0..11] , out=r0 );
+RAM4K(in=in , load=l1 , address=address[0..11] , out=r1 );
+RAM4K(in=in , load=l2 , address=address[0..11] , out=r2 );
+RAM4K(in=in , load=l3 , address=address[0..11] , out=r3 );
+Mux4Way16(a=r0 , b=r1 , c=r2 , d=r3 , sel=address[12..13] , out=out );
+
+}
+
+
+##PC
+CHIP PC {
+    IN in[16], reset, load, inc;
+    OUT out[16];
+    
+    PARTS:
+    //// Replace this comment with your code.
+    Inc16(in=outLoop , out=incOut );
+Mux16(a=outLoop , b=incOut  , sel=inc , out=w1 );
+Mux16(a=w1 , b=in , sel=load , out=w2 );
+Mux16(a=w2 , b=false , sel=reset , out=w3 );
+Register(in=w3 , load=true , out=outLoop, out=out );
+
+}
+
+
 
 
 
