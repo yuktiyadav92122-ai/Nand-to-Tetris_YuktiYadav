@@ -1,0 +1,71 @@
+
+CHIP CPU {
+    IN inM[16],
+       instruction[16],
+       reset;
+    OUT outM[16],
+        writeM,
+        addressM[15],
+        pc[16];
+
+    PARTS:
+    Not(in=instruction[15], out=isA);
+    Not(in=isA, out=isC);
+
+    // A Register: load for A-instruction or C-instruction with A destination
+    And(a=isC, b=instruction[5], out=loadAFromC);
+    Or(a=isA, b=loadAFromC, out=loadA);
+
+    Mux16(a=instruction, b=aluOut, sel=isC, out=aIn);
+    ARegister(in=aIn, load=loadA, out=aOut);
+
+    // D Register
+    And(a=isC, b=instruction[4], out=loadD);
+    DRegister(in=aluOut, load=loadD, out=dOut);
+
+    // ALU
+    Mux16(a=aOut, b=inM, sel=instruction[12], out=yInput);
+
+    ALU(
+        x=dOut,
+        y=yInput,
+        zx=instruction[11],
+        nx=instruction[10],
+        zy=instruction[9],
+        ny=instruction[8],
+        f=instruction[7],
+        no=instruction[6],
+        out=aluOut,
+        zr=zr,
+        ng=ng
+    );
+
+    Or16(a=aluOut, b=false, out=outM);
+
+    // Memory write
+    And(a=isC, b=instruction[3], out=writeM);
+
+    // Memory address
+    Or16(a=aOut, b=false, out[0..14]=addressM);
+
+    // Jump conditions
+    Not(in=ng, out=notNg);
+    Not(in=zr, out=notZr);
+
+    And(a=instruction[2], b=ng, out=jlt);
+    And(a=instruction[1], b=zr, out=jeq);
+    And(a=instruction[0], b=notNg, out=jgt1);
+    And(a=jgt1, b=notZr, out=jgt);
+
+    Or(a=jlt, b=jeq, out=j1);
+    Or(a=j1, b=jgt, out=jump);
+    And(a=isC, b=jump, out=loadPC);
+
+    PC(
+        in=aOut,
+        load=loadPC,
+        inc=true,
+        reset=reset,
+        out=pc
+    );
+}
