@@ -1,4 +1,4 @@
-# Nand-to-Tetris_YuktiYadav PROJECT1/2/3
+# Nand-to-Tetris_YuktiYadav PROJECT1/2/3(lab)
 HDL codes of lab 1
 ##For And Gate:
 
